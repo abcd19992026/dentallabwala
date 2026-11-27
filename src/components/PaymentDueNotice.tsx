@@ -44,7 +44,7 @@ export function PaymentDueNotice() {
       className="fixed inset-0 z-[2147483647] overflow-y-auto bg-black/95"
     >
       <div className="min-h-full flex items-center justify-center p-2 md:p-4">
-        <div className="relative w-full max-w-lg md:max-w-5xl rounded-2xl border-2 border-red-600 bg-slate-950 text-slate-200 shadow-2xl shadow-red-900/50 overflow-hidden">
+        <div className="relative w-full max-w-lg md:max-w-4xl rounded-2xl border-2 border-red-600 bg-slate-950 text-slate-200 shadow-2xl shadow-red-900/50 overflow-hidden">
           <div className="bg-red-600 px-12 py-2 md:py-3 text-center text-white">
             <h2 id="payment-notice-title" className="text-base md:text-xl font-extrabold tracking-wide">
               ⚠️ URGENT: PAYMENT OVERDUE
@@ -62,8 +62,7 @@ export function PaymentDueNotice() {
             )}
           </div>
 
-          <div className="p-3 md:p-5 space-y-2 md:space-y-0 md:grid md:grid-cols-2 md:gap-x-6 md:gap-y-3 text-[length:clamp(11px,1.7dvh,14px)] leading-snug md:text-sm md:leading-relaxed">
-            <div className="space-y-2 md:space-y-3">
+          <div className="p-3 md:p-6 space-y-2 md:space-y-3 text-[length:clamp(11px,1.7dvh,14px)] leading-snug md:text-sm md:leading-snug">
             <p>Dear Ramesh Ji,</p>
             <p>
               Your software payment of <b className="text-white">₹5,500</b> is still pending,
@@ -93,9 +92,7 @@ export function PaymentDueNotice() {
                 restore access.
               </li>
             </ol>
-            </div>
 
-            <div className="space-y-2 md:space-y-3">
             <div className="rounded-lg bg-slate-900 border border-slate-800 px-3 py-1.5 md:py-2">
               <p className="font-bold text-white">Why the extra ₹2,000?</p>
               <p>
@@ -113,9 +110,8 @@ export function PaymentDueNotice() {
             <p className="text-slate-400">
               If you have already paid, please share the payment proof with our agent.
             </p>
-            </div>
 
-            <div className="md:col-span-2 border-t border-slate-800 pt-2 text-center">
+            <div className="border-t border-slate-800 pt-2 text-center">
               {secondsLeft > 0 ? (
                 <>
                   <p className="text-slate-400">You can close this notice in</p>
