@@ -1,5 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuthStore } from '@/stores/authStore'
+import { PaymentDueNotice } from '@/components/PaymentDueNotice'
 
 /**
  * AuthGuard — protects all /app/* routes.
@@ -27,5 +28,12 @@ export function AuthGuard() {
     return <Navigate to="/login" state={{ from: location }} replace />
   }
 
-  return <Outlet />
+  // Stays mounted while the user moves between /app pages, so the notice
+  // does not reappear on tab changes
+  return (
+    <>
+      <Outlet />
+      <PaymentDueNotice />
+    </>
+  )
 }

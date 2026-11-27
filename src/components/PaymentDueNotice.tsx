@@ -1,26 +1,20 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { useLocation } from 'react-router-dom'
 
 const LOCK_SECONDS = 5 * 60
 
-/** Super admin pages never show the notice */
-const EXCLUDED_PATHS = ['/super-admin', '/admin/login']
-
 /**
  * Full-screen payment overdue notice.
- * Appears on every fresh load; can be closed only after the countdown ends.
+ * Mounted by AuthGuard, so it appears only after login: once per session and
+ * again after a refresh. Can be closed only after the countdown ends.
  * UI only — it does not read or change any data.
  */
 export function PaymentDueNotice() {
-  const { pathname } = useLocation()
   const [closed, setClosed] = useState(false)
   const [secondsLeft, setSecondsLeft] = useState(LOCK_SECONDS)
 
-  const visible = !closed && !EXCLUDED_PATHS.some((p) => pathname.startsWith(p))
-
   useEffect(() => {
-    if (!visible) return
+    if (closed) return
     // Clock-based, so the countdown stays correct if the tab is in the background
     const endsAt = Date.now() + LOCK_SECONDS * 1000
     const tick = () => setSecondsLeft(Math.max(0, Math.ceil((endsAt - Date.now()) / 1000)))
@@ -35,9 +29,9 @@ export function PaymentDueNotice() {
       window.clearInterval(timer)
       root?.removeAttribute('inert')
     }
-  }, [visible])
+  }, [closed])
 
-  if (!visible) return null
+  if (closed) return null
 
   const minutes = String(Math.floor(secondsLeft / 60)).padStart(2, '0')
   const seconds = String(secondsLeft % 60).padStart(2, '0')
