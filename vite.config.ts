@@ -54,6 +54,10 @@ export default defineConfig({
       injectRegister: false,
       workbox: {
         navigateFallback: '/app.html',
+        // Activate a new deployment immediately. With injectRegister: false the
+        // plugin does not set these itself, so updates stayed stuck in "waiting".
+        skipWaiting: true,
+        clientsClaim: true,
       },
       manifest: {
         name: 'DENTIVO',
