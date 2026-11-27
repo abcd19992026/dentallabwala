@@ -43,13 +43,13 @@ export function PaymentDueNotice() {
       aria-labelledby="payment-notice-title"
       className="fixed inset-0 z-[2147483647] overflow-y-auto bg-black/95"
     >
-      <div className="min-h-full flex items-center justify-center p-4">
-        <div className="relative w-full max-w-lg rounded-2xl border-2 border-red-600 bg-slate-950 text-slate-200 shadow-2xl shadow-red-900/50 overflow-hidden">
-          <div className="bg-red-600 px-12 py-4 text-center text-white">
-            <h2 id="payment-notice-title" className="text-xl font-extrabold tracking-wide">
+      <div className="min-h-full flex items-center justify-center p-2 md:p-4">
+        <div className="relative w-full max-w-lg md:max-w-5xl rounded-2xl border-2 border-red-600 bg-slate-950 text-slate-200 shadow-2xl shadow-red-900/50 overflow-hidden">
+          <div className="bg-red-600 px-12 py-2 md:py-3 text-center text-white">
+            <h2 id="payment-notice-title" className="text-base md:text-xl font-extrabold tracking-wide">
               ⚠️ URGENT: PAYMENT OVERDUE
             </h2>
-            <p className="text-sm font-semibold">Final Notice: Immediate Action Required</p>
+            <p className="text-xs md:text-sm font-semibold">Final Notice: Immediate Action Required</p>
             {secondsLeft === 0 && (
               <button
                 type="button"
@@ -62,14 +62,15 @@ export function PaymentDueNotice() {
             )}
           </div>
 
-          <div className="p-5 space-y-3 text-sm leading-relaxed">
+          <div className="p-3 md:p-5 space-y-2 md:space-y-0 md:grid md:grid-cols-2 md:gap-x-6 md:gap-y-3 text-[length:clamp(11px,1.7dvh,14px)] leading-snug md:text-sm md:leading-relaxed">
+            <div className="space-y-2 md:space-y-3">
             <p>Dear Ramesh Ji,</p>
             <p>
               Your software payment of <b className="text-white">₹5,500</b> is still pending,
               despite earlier reminders.
             </p>
 
-            <p className="rounded-lg border border-amber-500 bg-amber-500/10 px-3 py-2 text-center font-bold text-amber-300">
+            <p className="rounded-lg border border-amber-500 bg-amber-500/10 px-3 py-1.5 md:py-2 text-center font-bold text-amber-300">
               Last date to pay: 30 November 2026, 11:59 PM
             </p>
 
@@ -77,7 +78,7 @@ export function PaymentDueNotice() {
               If the payment is not received by this date, then{' '}
               <b className="text-white">from 1 December 2026</b>:
             </p>
-            <ol className="list-decimal pl-5 space-y-1">
+            <ol className="list-decimal pl-5 space-y-0.5 md:space-y-1">
               <li>
                 <b className="text-red-400">
                   Your software access will be suspended. You will not be able to use the software.
@@ -92,8 +93,10 @@ export function PaymentDueNotice() {
                 restore access.
               </li>
             </ol>
+            </div>
 
-            <div className="rounded-lg bg-slate-900 border border-slate-800 px-3 py-2">
+            <div className="space-y-2 md:space-y-3">
+            <div className="rounded-lg bg-slate-900 border border-slate-800 px-3 py-1.5 md:py-2">
               <p className="font-bold text-white">Why the extra ₹2,000?</p>
               <p>
                 This is the <b className="text-white">Server Reactivation Charge</b> along with the
@@ -110,12 +113,13 @@ export function PaymentDueNotice() {
             <p className="text-slate-400">
               If you have already paid, please share the payment proof with our agent.
             </p>
+            </div>
 
-            <div className="border-t border-slate-800 pt-3 text-center">
+            <div className="md:col-span-2 border-t border-slate-800 pt-2 text-center">
               {secondsLeft > 0 ? (
                 <>
                   <p className="text-slate-400">You can close this notice in</p>
-                  <p className="font-mono text-4xl font-bold text-red-500 tabular-nums">
+                  <p className="font-mono text-2xl md:text-3xl font-bold text-red-500 tabular-nums">
                     {minutes}:{seconds}
                   </p>
                 </>
@@ -123,7 +127,7 @@ export function PaymentDueNotice() {
                 <button
                   type="button"
                   onClick={() => setClosed(true)}
-                  className="w-full rounded-lg bg-red-600 py-2.5 font-bold text-white hover:bg-red-500"
+                  className="w-full rounded-lg bg-red-600 py-2 md:py-2.5 font-bold text-white hover:bg-red-500"
                 >
                   Close Notice
                 </button>
