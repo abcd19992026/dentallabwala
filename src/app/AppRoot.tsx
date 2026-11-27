@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router-dom'
 import { useAuthInitializer } from '@/features/auth/hooks/useAuthInitializer'
+import { PaymentDueNotice } from '@/components/PaymentDueNotice'
 
 /**
  * AppRoot — the top-level route element rendered by all routes.
@@ -10,5 +11,10 @@ import { useAuthInitializer } from '@/features/auth/hooks/useAuthInitializer'
  */
 export function AppRoot() {
   useAuthInitializer()
-  return <Outlet />
+  return (
+    <>
+      <Outlet />
+      <PaymentDueNotice />
+    </>
+  )
 }
