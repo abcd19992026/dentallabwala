@@ -1,6 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuthStore } from '@/stores/authStore'
-import { PaymentDueNotice } from '@/components/PaymentDueNotice'
+import { ACCESS_SUSPENDED, AccessSuspended } from '@/components/AccessSuspended'
 
 /**
  * AuthGuard — protects all /app/* routes.
@@ -28,12 +28,11 @@ export function AuthGuard() {
     return <Navigate to="/login" state={{ from: location }} replace />
   }
 
-  // Stays mounted while the user moves between /app pages, so the notice
-  // does not reappear on tab changes
-  return (
-    <>
-      <Outlet />
-      <PaymentDueNotice />
-    </>
-  )
+  // Access suspended: render only the block screen, so no app page (or its
+  // data fetching) ever mounts. Nothing is deleted or modified.
+  if (ACCESS_SUSPENDED) {
+    return <AccessSuspended />
+  }
+
+  return <Outlet />
 }
