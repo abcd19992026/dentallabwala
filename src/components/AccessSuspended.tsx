@@ -1,9 +1,10 @@
 /**
- * Set to false to restore access (e.g. after the client pays).
+ * true = block lab users after login; false = normal access (CURRENT).
+ * To suspend again (e.g. non-payment), just set this to true. Board is kept for reuse.
  * Only blocks the UI for lab users (/app/*). No data is read, changed or
  * deleted — everything stays safe in the database.
  */
-export const ACCESS_SUSPENDED = true
+export const ACCESS_SUSPENDED = false
 
 /** Full-screen, non-dismissable block shown after login while access is suspended. */
 export function AccessSuspended() {
