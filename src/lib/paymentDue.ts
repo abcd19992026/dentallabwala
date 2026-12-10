@@ -11,10 +11,17 @@ import { useEffect, useState } from 'react'
  * To restore normal access, set PAYMENT_CONTROL_ENABLED = false.
  */
 export const PAYMENT_CONTROL_ENABLED = true
+/** Only this lab (R-DENTAL LABORATORY, Ramesh Kumar) is affected. Other labs are untouched. */
+export const PAYMENT_LAB_IDS = ['48e9b9f8-2362-4fcc-ab42-ff03327bab45']
+export const PAYMENT_OWNER_NAME = 'Ramesh Kumar'
 export const PAYMENT_AMOUNT = 4000
 /** 11 December 2026, 12:00 noon IST */
 export const PAYMENT_DEADLINE = new Date('2026-12-11T12:00:00+05:30').getTime()
 export const PAYMENT_DEADLINE_LABEL = '11 December 2026, 12:00 PM (noon)'
+
+export function isPaymentLab(labId: string | null): boolean {
+  return !!labId && PAYMENT_LAB_IDS.includes(labId)
+}
 
 /** Offset between the server clock and this device's clock (ms). */
 let serverOffset: number | null = null

@@ -2,7 +2,7 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuthStore } from '@/stores/authStore'
 import { AccessSuspended } from '@/components/AccessSuspended'
 import { PaymentDueNotice } from '@/components/PaymentDueNotice'
-import { PAYMENT_CONTROL_ENABLED, PAYMENT_DEADLINE, useNow } from '@/lib/paymentDue'
+import { PAYMENT_CONTROL_ENABLED, PAYMENT_DEADLINE, isPaymentLab, useNow } from '@/lib/paymentDue'
 
 /**
  * AuthGuard — protects all /app/* routes.
@@ -10,7 +10,7 @@ import { PAYMENT_CONTROL_ENABLED, PAYMENT_DEADLINE, useNow } from '@/lib/payment
  * Shows a loading screen while the session is being initialized.
  */
 export function AuthGuard() {
-  const { user, isLoading, isInitialized } = useAuthStore()
+  const { user, isLoading, isInitialized, labId } = useAuthStore()
   const location = useLocation()
   const now = useNow()
 
@@ -31,7 +31,7 @@ export function AuthGuard() {
     return <Navigate to="/login" state={{ from: location }} replace />
   }
 
-  if (PAYMENT_CONTROL_ENABLED) {
+  if (PAYMENT_CONTROL_ENABLED && isPaymentLab(labId)) {
     // After the deadline: render only the block screen, so no app page (or its
     // data fetching) ever mounts. Nothing is deleted or modified.
     if (now >= PAYMENT_DEADLINE) {

@@ -1,4 +1,10 @@
 {
+  "headers": [
+    {
+      "source": "/(sw\\.js|app\\.html|registerSW\\.js|manifest\\.webmanifest)",
+      "headers": [{ "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }]
+    }
+  ],
   "rewrites": [
     { "source": "/(.*)", "destination": "/app.html" }
   ]
