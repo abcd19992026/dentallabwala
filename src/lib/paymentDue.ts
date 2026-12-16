@@ -10,7 +10,7 @@ import { useEffect, useState } from 'react'
  * - From PAYMENT_DEADLINE:   lab is blocked until payment (not closable).
  * To restore normal access, set PAYMENT_CONTROL_ENABLED = false.
  */
-export const PAYMENT_CONTROL_ENABLED = true
+export const PAYMENT_CONTROL_ENABLED = false
 /** Only this lab (R-DENTAL LABORATORY, Ramesh Kumar) is affected. Other labs are untouched. */
 export const PAYMENT_LAB_IDS = ['48e9b9f8-2362-4fcc-ab42-ff03327bab45']
 export const PAYMENT_OWNER_NAME = 'Ramesh Kumar'
