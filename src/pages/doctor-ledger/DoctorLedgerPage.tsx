@@ -6,6 +6,7 @@ import { useTenantStore } from '@/stores/tenantStore'
 import { doctorLedgerService } from '@/features/doctor-ledger/services/doctorLedger.service'
 import { AddDoctorModal } from '@/features/doctor-ledger/components/AddDoctorModal'
 import { AddSupplyModal } from '@/features/doctor-ledger/components/AddSupplyModal'
+import { ToothNumber } from '@/features/doctor-ledger/components/ToothNumber'
 import { AddPaymentModal } from '@/features/doctor-ledger/components/AddPaymentModal'
 import { DoctorPrintLayout } from '@/features/doctor-ledger/components/DoctorPrintLayout'
 import type { Doctor, DoctorSupply, DoctorPayment } from '@/types/doctorLedger.types'
@@ -718,7 +719,7 @@ export default function DoctorLedgerPage() {
                             {item.work_description || '-'}
                           </td>
                           <td className="border border-slate-300 p-2 text-center">
-                            {item.tooth_no || '-'}
+                            {item.tooth_no ? <ToothNumber supply={item} /> : '-'}
                           </td>
                           <td className="border border-slate-300 p-2 text-right font-mono font-semibold">
                             ₹{formatCurrency(item.per_unit_charge)}
@@ -981,6 +982,7 @@ export default function DoctorLedgerPage() {
             onSave={handleSaveSupply}
             studioCode={labDetails.studio_code}
             editingSupply={editingSupply}
+            toothFormat={activeDoctor.tooth_format}
           />
 
           <AddPaymentModal

@@ -1,3 +1,6 @@
+/** How tooth numbers are entered and shown: "11, 46" or the plus-shaped quadrant chart */
+export type ToothFormat = 'number' | 'quadrant'
+
 export interface Doctor {
   id: string
   lab_id: string
@@ -6,6 +9,8 @@ export interface Doctor {
   phone: string
   address: string
   opening_balance: number
+  /** Format used for new supply entries */
+  tooth_format?: ToothFormat
   created_at?: string
 }
 
@@ -19,6 +24,8 @@ export interface DoctorSupply {
   patient_name: string
   work_description: string
   tooth_no: string
+  /** Format the entry was created in; never changes afterwards */
+  tooth_format?: ToothFormat
   per_unit_charge: number
   unit_count: number
   billing_amount: number

@@ -1,6 +1,23 @@
 import { useState, useEffect } from 'react'
 import { X } from 'lucide-react'
-import type { DoctorSupply } from '@/types/doctorLedger.types'
+import type { DoctorSupply, ToothFormat } from '@/types/doctorLedger.types'
+import {
+  EMPTY_QUADRANTS,
+  QUADRANT_LAYOUT,
+  cleanTeethInput,
+  orderTeeth,
+  parseTeeth,
+  serializeTeeth,
+  type Quadrant,
+  type QuadrantTeeth,
+} from '../utils/toothChart'
+
+const QUADRANT_LABELS: Record<Quadrant, string> = {
+  1: 'Upper Right',
+  2: 'Upper Left',
+  3: 'Lower Left',
+  4: 'Lower Right',
+}
 
 interface AddSupplyModalProps {
   isOpen: boolean
@@ -10,9 +27,11 @@ interface AddSupplyModalProps {
   studioCode?: string
   /** Supply record being edited, if any */
   editingSupply?: DoctorSupply | null
+  /** The doctor's current format, applied to new entries */
+  toothFormat?: ToothFormat
 }
 
-export function AddSupplyModal({ isOpen, onClose, onSave, studioCode, editingSupply }: AddSupplyModalProps) {
+export function AddSupplyModal({ isOpen, onClose, onSave, studioCode, editingSupply, toothFormat = 'number' }: AddSupplyModalProps) {
   const today = new Date().toISOString().split('T')[0]
   const [entryDate, setEntryDate] = useState(today)
   const [caseNo, setCaseNo] = useState('')
@@ -20,6 +39,7 @@ export function AddSupplyModal({ isOpen, onClose, onSave, studioCode, editingSup
   const [patientName, setPatientName] = useState('')
   const [workDescription, setWorkDescription] = useState('')
   const [toothNo, setToothNo] = useState('')
+  const [quadrants, setQuadrants] = useState<QuadrantTeeth>(EMPTY_QUADRANTS)
   const [perUnitCharge, setPerUnitCharge] = useState('')
   const [unitCount, setUnitCount] = useState('1')
   const [deliveryDate, setDeliveryDate] = useState('')
@@ -42,6 +62,13 @@ export function AddSupplyModal({ isOpen, onClose, onSave, studioCode, editingSup
       setPatientName(editingSupply.patient_name || '')
       setWorkDescription(editingSupply.work_description || '')
       setToothNo(editingSupply.tooth_no || '')
+      const saved = parseTeeth(editingSupply.tooth_no || '') ?? EMPTY_QUADRANTS
+      setQuadrants({
+        1: orderTeeth(1, saved[1]),
+        2: orderTeeth(2, saved[2]),
+        3: orderTeeth(3, saved[3]),
+        4: orderTeeth(4, saved[4]),
+      })
       setPerUnitCharge(editingSupply.per_unit_charge ? String(editingSupply.per_unit_charge) : '')
       setUnitCount(String(editingSupply.unit_count || 1))
       setDeliveryDate(editingSupply.delivery_date || '')
@@ -53,6 +80,7 @@ export function AddSupplyModal({ isOpen, onClose, onSave, studioCode, editingSup
       setPatientName('')
       setWorkDescription('')
       setToothNo('')
+      setQuadrants(EMPTY_QUADRANTS)
       setPerUnitCharge('')
       setUnitCount('1')
       setDeliveryDate('')
@@ -62,6 +90,12 @@ export function AddSupplyModal({ isOpen, onClose, onSave, studioCode, editingSup
   }, [isOpen, editingSupply, today])
 
   if (!isOpen) return null
+
+  // An existing entry keeps the format it was created in. A quadrant entry whose
+  // saved value can't be placed on the chart falls back to the text box, so that
+  // editing it never wipes the value.
+  const entryFormat: ToothFormat = editingSupply ? editingSupply.tooth_format || 'number' : toothFormat
+  const useChart = entryFormat === 'quadrant' && parseTeeth(editingSupply?.tooth_no || '') !== null
 
   // Client-side format validation only — no DB constraint. Legacy rows may
   // already hold non-conforming case_no / tooth_no / names; those stay
@@ -77,7 +111,7 @@ export function AddSupplyModal({ isOpen, onClose, onSave, studioCode, editingSup
     }
 
     const trimmedToothNo = toothNo.trim()
-    if (trimmedToothNo && !/^[0-9]{1,2}([.,][0-9]{1,2})*$/.test(trimmedToothNo)) {
+    if (!useChart && trimmedToothNo && !/^[0-9]{1,2}([.,][0-9]{1,2})*$/.test(trimmedToothNo)) {
       nextErrors.toothNo = 'Use 2-digit tooth numbers separated by "." or "," (e.g. 11, 12, 46).'
     }
 
@@ -108,7 +142,8 @@ export function AddSupplyModal({ isOpen, onClose, onSave, studioCode, editingSup
         doctor_name: doctorName,
         patient_name: patientName,
         work_description: workDescription,
-        tooth_no: toothNo,
+        tooth_no: useChart ? serializeTeeth(quadrants) : toothNo,
+        tooth_format: entryFormat,
         per_unit_charge: parseFloat(perUnitCharge) || 0,
         unit_count: unitCount ? parseInt(unitCount, 10) : 1,
         billing_amount: computedBillingAmount,
@@ -122,6 +157,7 @@ export function AddSupplyModal({ isOpen, onClose, onSave, studioCode, editingSup
       setPatientName('')
       setWorkDescription('')
       setToothNo('')
+      setQuadrants(EMPTY_QUADRANTS)
       setPerUnitCharge('')
       setUnitCount('1')
       setDeliveryDate('')
@@ -137,7 +173,7 @@ export function AddSupplyModal({ isOpen, onClose, onSave, studioCode, editingSup
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="bg-white rounded-lg shadow-xl border border-slate-300 w-full max-w-lg overflow-hidden">
+      <div className="bg-white rounded-lg shadow-xl border border-slate-300 w-full max-w-lg max-h-full overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 bg-slate-50">
           <h3 className="text-lg font-bold text-slate-800">
@@ -225,8 +261,38 @@ export function AddSupplyModal({ isOpen, onClose, onSave, studioCode, editingSup
             </div>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <div>
+          {useChart && (
+            <fieldset>
+              <legend className="block text-xs font-semibold text-slate-700 uppercase mb-1">
+                Tooth Number <span className="normal-case font-normal text-slate-500">(1 to 8, no comma needed)</span>
+              </legend>
+              <div className="grid grid-cols-2">
+                {QUADRANT_LAYOUT.map((q) => {
+                  const isLeft = q === 1 || q === 4
+                  const isTop = q === 1 || q === 2
+                  return (
+                    <label
+                      key={q}
+                      className={`block border-slate-800 py-1.5 ${isLeft ? 'border-r-2 pr-3 text-right' : 'pl-3'} ${isTop ? 'border-b-2' : ''}`}
+                    >
+                      <span className="block text-[10px] uppercase text-slate-500">{QUADRANT_LABELS[q]}</span>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        value={quadrants[q]}
+                        onChange={(e) => setQuadrants((prev) => ({ ...prev, [q]: cleanTeethInput(e.target.value) }))}
+                        onBlur={() => setQuadrants((prev) => ({ ...prev, [q]: orderTeeth(q, prev[q]) }))}
+                        className={`w-full px-3 py-1.5 border border-slate-300 rounded text-sm font-mono tracking-widest text-slate-900 focus:outline-none focus:border-blue-600 ${isLeft ? 'text-right' : ''}`}
+                      />
+                    </label>
+                  )
+                })}
+              </div>
+            </fieldset>
+          )}
+
+          <div className={`grid grid-cols-2 gap-3 ${useChart ? 'md:grid-cols-3' : 'md:grid-cols-4'}`}>
+            {!useChart && <div>
               <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
                 Tooth Number
               </label>
@@ -238,7 +304,7 @@ export function AddSupplyModal({ isOpen, onClose, onSave, studioCode, editingSup
                 className={`w-full px-3 py-1.5 border rounded text-sm text-slate-900 focus:outline-none focus:border-blue-600 ${errors.toothNo ? 'border-red-500' : 'border-slate-300'}`}
               />
               {errors.toothNo && <p className="text-xs text-red-600 mt-1">{errors.toothNo}</p>}
-            </div>
+            </div>}
             <div>
               <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
                 Per Unit Charge (₹)

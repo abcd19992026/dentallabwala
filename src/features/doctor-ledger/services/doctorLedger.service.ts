@@ -123,6 +123,7 @@ export const doctorLedgerService = {
         phone: d.phone || '',
         address: d.address || '',
         opening_balance: Number(d.opening_balance) || 0,
+        tooth_format: d.tooth_format || 'number',
         created_at: d.created_at,
       }))
     } catch {
@@ -145,6 +146,7 @@ export const doctorLedgerService = {
       phone: doctorData.phone?.trim() || '',
       address: doctorData.address?.trim() || '',
       opening_balance: Number(doctorData.opening_balance) || 0,
+      tooth_format: doctorData.tooth_format || 'number',
       created_at: new Date().toISOString(),
     }
 
@@ -165,6 +167,7 @@ export const doctorLedgerService = {
             phone: newDoctor.phone,
             address: newDoctor.address,
             opening_balance: newDoctor.opening_balance,
+            tooth_format: newDoctor.tooth_format,
           })
           .select()
           .single()
@@ -180,6 +183,7 @@ export const doctorLedgerService = {
             phone: data.phone || '',
             address: data.address || '',
             opening_balance: Number(data.opening_balance) || 0,
+            tooth_format: data.tooth_format || 'number',
             created_at: data.created_at,
           }
         }
@@ -211,6 +215,7 @@ export const doctorLedgerService = {
       phone: doctorData.phone?.trim() ?? existing?.phone ?? '',
       address: doctorData.address?.trim() ?? existing?.address ?? '',
       opening_balance: Number(doctorData.opening_balance) || Number(existing?.opening_balance) || 0,
+      tooth_format: doctorData.tooth_format ?? existing?.tooth_format ?? 'number',
       created_at: existing?.created_at ?? new Date().toISOString(),
     }
 
@@ -232,6 +237,7 @@ export const doctorLedgerService = {
             phone: merged.phone,
             address: merged.address,
             opening_balance: merged.opening_balance,
+            tooth_format: merged.tooth_format,
           })
           .eq('id', doctorId)
           .select()
@@ -248,6 +254,7 @@ export const doctorLedgerService = {
             phone: data.phone || '',
             address: data.address || '',
             opening_balance: Number(data.opening_balance) || 0,
+            tooth_format: data.tooth_format || 'number',
             created_at: data.created_at,
           }
         }
@@ -292,6 +299,7 @@ export const doctorLedgerService = {
         patient_name: s.patient_name || '',
         work_description: s.work_description || '',
         tooth_no: s.tooth_no || '',
+        tooth_format: s.tooth_format || 'number',
         per_unit_charge: Number(s.per_unit_charge) || 0,
         unit_count: Number(s.unit_count) || 1,
         billing_amount: Number(s.billing_amount) || 0,
@@ -323,6 +331,7 @@ export const doctorLedgerService = {
       patient_name: supplyData.patient_name?.trim() || '',
       work_description: supplyData.work_description?.trim() || '',
       tooth_no: supplyData.tooth_no?.trim() || '',
+      tooth_format: supplyData.tooth_format || 'number',
       per_unit_charge: Number(supplyData.per_unit_charge) || 0,
       unit_count: Number(supplyData.unit_count) || 1,
       billing_amount: Number(supplyData.billing_amount) || 0,
@@ -348,6 +357,7 @@ export const doctorLedgerService = {
           patient_name: newSupply.patient_name,
           work_description: newSupply.work_description,
           tooth_no: newSupply.tooth_no,
+          tooth_format: newSupply.tooth_format,
           per_unit_charge: newSupply.per_unit_charge,
           unit_count: newSupply.unit_count,
           billing_amount: newSupply.billing_amount,
@@ -373,6 +383,7 @@ export const doctorLedgerService = {
           patient_name: data.patient_name || '',
           work_description: data.work_description || '',
           tooth_no: data.tooth_no || '',
+          tooth_format: data.tooth_format || 'number',
           per_unit_charge: Number(data.per_unit_charge) || 0,
           unit_count: Number(data.unit_count) || 1,
           billing_amount: Number(data.billing_amount) || 0,
@@ -407,6 +418,7 @@ export const doctorLedgerService = {
       patient_name: supplyData.patient_name?.trim() ?? existing?.patient_name ?? '',
       work_description: supplyData.work_description?.trim() ?? existing?.work_description ?? '',
       tooth_no: supplyData.tooth_no?.trim() ?? existing?.tooth_no ?? '',
+      tooth_format: existing?.tooth_format ?? supplyData.tooth_format ?? 'number',
       per_unit_charge: Number(supplyData.per_unit_charge) || Number(existing?.per_unit_charge) || 0,
       unit_count: Number(supplyData.unit_count) || Number(existing?.unit_count) || 1,
       billing_amount: Number(supplyData.billing_amount) || Number(existing?.billing_amount) || 0,
@@ -456,6 +468,7 @@ export const doctorLedgerService = {
           patient_name: data.patient_name || '',
           work_description: data.work_description || '',
           tooth_no: data.tooth_no || '',
+          tooth_format: data.tooth_format || 'number',
           per_unit_charge: Number(data.per_unit_charge) || 0,
           unit_count: Number(data.unit_count) || 1,
           billing_amount: Number(data.billing_amount) || 0,

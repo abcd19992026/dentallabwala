@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { X } from 'lucide-react'
-import type { Doctor } from '@/types/doctorLedger.types'
+import type { Doctor, ToothFormat } from '@/types/doctorLedger.types'
 
 interface AddDoctorModalProps {
   isOpen: boolean
@@ -10,12 +10,18 @@ interface AddDoctorModalProps {
   editingDoctor?: Doctor | null
 }
 
+const TOOTH_FORMATS: { value: ToothFormat; label: string; example: string }[] = [
+  { value: 'number', label: 'Tooth Number', example: 'e.g. 11, 12, 46' },
+  { value: 'quadrant', label: 'Quadrant Chart', example: 'Plus (+) shaped chart' },
+]
+
 export function AddDoctorModal({ isOpen, onClose, onSave, editingDoctor }: AddDoctorModalProps) {
   const [doctorName, setDoctorName] = useState('')
   const [clinicName, setClinicName] = useState('')
   const [phoneNumber, setPhoneNumber] = useState('')
   const [address, setAddress] = useState('')
   const [openingBalance, setOpeningBalance] = useState('')
+  const [toothFormat, setToothFormat] = useState<ToothFormat>('number')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [errors, setErrors] = useState<{ name?: string; clinic?: string; phone?: string; address?: string }>({})
 
@@ -28,12 +34,14 @@ export function AddDoctorModal({ isOpen, onClose, onSave, editingDoctor }: AddDo
       setPhoneNumber(editingDoctor.phone || '')
       setAddress(editingDoctor.address || '')
       setOpeningBalance(editingDoctor.opening_balance ? String(editingDoctor.opening_balance) : '')
+      setToothFormat(editingDoctor.tooth_format || 'number')
     } else {
       setDoctorName('')
       setClinicName('')
       setPhoneNumber('')
       setAddress('')
       setOpeningBalance('')
+      setToothFormat('number')
     }
     setErrors({})
   }, [isOpen, editingDoctor])
@@ -61,6 +69,7 @@ export function AddDoctorModal({ isOpen, onClose, onSave, editingDoctor }: AddDo
         phone: phoneNumber.trim(),
         address: address.trim(),
         opening_balance: openingBalance ? parseFloat(openingBalance) : 0,
+        tooth_format: toothFormat,
       }, editingDoctor?.id)
       // Reset form
       setDoctorName('')
@@ -68,6 +77,7 @@ export function AddDoctorModal({ isOpen, onClose, onSave, editingDoctor }: AddDo
       setPhoneNumber('')
       setAddress('')
       setOpeningBalance('')
+      setToothFormat('number')
       setErrors({})
       onClose()
     } catch (err) {
@@ -79,7 +89,7 @@ export function AddDoctorModal({ isOpen, onClose, onSave, editingDoctor }: AddDo
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="bg-white rounded-lg shadow-xl border border-slate-300 w-full max-w-md overflow-hidden">
+      <div className="bg-white rounded-lg shadow-xl border border-slate-300 w-full max-w-md max-h-full overflow-y-auto">
         {/* Modal Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 bg-slate-50">
           <h3 className="text-lg font-bold text-slate-800">
@@ -165,6 +175,30 @@ export function AddDoctorModal({ isOpen, onClose, onSave, editingDoctor }: AddDo
               placeholder="0.00"
               className="w-full px-3 py-2 border border-slate-300 rounded text-sm text-slate-900 focus:outline-none focus:border-blue-600"
             />
+          </div>
+
+          <div>
+            <span className="block text-xs font-semibold text-slate-700 uppercase mb-1">
+              Tooth Number Format
+            </span>
+            <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Tooth Number Format">
+              {TOOTH_FORMATS.map((f) => (
+                <button
+                  key={f.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={toothFormat === f.value}
+                  onClick={() => setToothFormat(f.value)}
+                  className={`px-3 py-2 border rounded text-left ${toothFormat === f.value ? 'border-blue-600 bg-blue-50 ring-1 ring-blue-600' : 'border-slate-300 hover:bg-slate-50'}`}
+                >
+                  <span className="block text-sm font-semibold text-slate-800">{f.label}</span>
+                  <span className="block text-xs text-slate-500">{f.example}</span>
+                </button>
+              ))}
+            </div>
+            {editingDoctor && (
+              <p className="text-xs text-slate-500 mt-1">Applies to new entries only. Old entries stay as they are.</p>
+            )}
           </div>
 
           {/* Form Actions */}

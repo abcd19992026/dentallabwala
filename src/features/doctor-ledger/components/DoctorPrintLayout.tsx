@@ -1,5 +1,7 @@
 import type { Doctor, DoctorSupply, DoctorPayment } from '@/types/doctorLedger.types'
 
+import { ToothNumber } from './ToothNumber'
+
 interface DoctorPrintLayoutProps {
   labName: string
   labAddress?: string
@@ -254,7 +256,7 @@ export function DoctorPrintLayout({
                     {item.work_description}
                   </td>
                   <td className="border border-black px-1.5 py-1 text-center">
-                    {item.tooth_no}
+                    <ToothNumber supply={item} />
                   </td>
                   <td className="border border-black px-1.5 py-1 text-right font-mono">
                     Rs. {formatCurrency(item.per_unit_charge)}
