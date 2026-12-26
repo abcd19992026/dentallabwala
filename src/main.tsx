@@ -3,6 +3,13 @@ import { createRoot } from 'react-dom/client'
 import { registerSW } from 'virtual:pwa-register'
 import './index.css'
 import { App } from './app/App'
+import { isExpensesApp } from './lib/expensesApp'
+
+// Give the standalone expenses app its own name when installed on a device
+if (isExpensesApp) {
+  document.title = 'Dentivo Expenses'
+  document.querySelector('link[rel="manifest"]')?.setAttribute('href', '/manifest-expenses.webmanifest')
+}
 
 // Registered here (not via vite-plugin-pwa's HTML injection) so the service
 // worker only activates for the app shell (app.html), never the static

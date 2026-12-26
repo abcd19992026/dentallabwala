@@ -4,6 +4,9 @@ import { AuthGuard } from '@/guards/AuthGuard'
 import { SuperAdminGuard } from '@/guards/SuperAdminGuard'
 import { AppShell } from '@/components/layout/AppShell'
 import { AppRoot } from '@/app/AppRoot'
+import { ExpensesShell } from '@/components/layout/ExpensesShell'
+import { ExpensePinGate } from '@/pages/expenses/components/ExpensePinGate'
+import { isExpensesApp } from '@/lib/expensesApp'
 
 // Lazy-load all pages for code splitting
 const LoginPage = lazy(() => import('@/pages/auth/LoginPage'))
@@ -31,7 +34,7 @@ const PageLoader = () => (
  *
  * All routes are children of AppRoot, which initializes the auth listener.
  */
-export const router = createBrowserRouter([
+const fullAppRouter = () => createBrowserRouter([
   {
     // AppRoot wraps everything — initializes auth inside router context
     element: <AppRoot />,
@@ -98,9 +101,11 @@ export const router = createBrowserRouter([
             path: 'expenses',
             element: (
               <AppShell>
-                <Suspense fallback={<PageLoader />}>
-                  <ExpensesPage />
-                </Suspense>
+                <ExpensePinGate>
+                  <Suspense fallback={<PageLoader />}>
+                    <ExpensesPage />
+                  </Suspense>
+                </ExpensePinGate>
               </AppShell>
             ),
           },
@@ -139,3 +144,42 @@ export const router = createBrowserRouter([
     ],
   },
 ])
+
+/** Routes of the standalone Dentivo Expenses app: login and expenses only */
+const expensesAppRouter = () => createBrowserRouter([
+  {
+    element: <AppRoot />,
+    children: [
+      {
+        path: '/login',
+        element: (
+          <Suspense fallback={<PageLoader />}>
+            <LoginPage />
+          </Suspense>
+        ),
+      },
+      {
+        path: '/expenses',
+        element: <AuthGuard />,
+        children: [
+          {
+            index: true,
+            element: (
+              <ExpensesShell>
+                <ExpensePinGate>
+                  <Suspense fallback={<PageLoader />}>
+                    <ExpensesPage />
+                  </Suspense>
+                </ExpensePinGate>
+              </ExpensesShell>
+            ),
+          },
+        ],
+      },
+      // Everything else, including the post-login redirect, lands on expenses
+      { path: '*', element: <Navigate to="/expenses" replace /> },
+    ],
+  },
+])
+
+export const router = isExpensesApp ? expensesAppRouter() : fullAppRouter()
